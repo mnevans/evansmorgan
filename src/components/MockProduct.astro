@@ -1,0 +1,131 @@
+---
+interface Props {
+  kind: 'canvas' | 'guide' | 'home';
+  instance?: 'card' | 'story';
+}
+const { kind, instance = 'card' } = Astro.props;
+const skyId = `${instance}-${kind}-sky`;
+const hillId = `${instance}-${kind}-hill`;
+---
+
+<div class:list={['product-scene', `scene-${kind}`]} aria-hidden="true">
+  <div class="scene-orbit"></div>
+  <div class="product-window">
+    <div class="window-bar">
+      <span class="window-dots"><i></i><i></i><i></i></span>
+      <span>studio / {kind === 'canvas' ? 'workspace' : kind === 'guide' ? 'quick guide' : 'home'}</span>
+      <span class="window-avatar">M</span>
+    </div>
+    {kind === 'canvas' ? (
+      <div class="canvas-app">
+        <aside class="tool-rail"><b>↖</b><b>▧</b><b>✦</b><b>T</b><b>◯</b></aside>
+        <div class="artboard">
+          <svg viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id={skyId} x2="0" y2="1">
+                <stop stop-color="#e9c9b0" /><stop offset="1" stop-color="#f3ddc6" />
+              </linearGradient>
+              <linearGradient id={hillId} x2="1" y2="1">
+                <stop stop-color="#486a60" /><stop offset="1" stop-color="#173c35" />
+              </linearGradient>
+            </defs>
+            <path fill={`url(#${skyId})`} d="M0 0h400v340H0z" />
+            <circle cx="282" cy="93" r="43" fill="#fff3d6" />
+            <path d="M0 231Q95 59 193 201T400 177V340H0Z" fill="#8b9b7b" />
+            <path d="M0 285Q123 166 224 258T400 211V340H0Z" fill={`url(#${hillId})`} />
+            <path d="M152 340Q290 260 257 217" fill="none" stroke="#d7ccad" stroke-width="17" />
+            <text x="28" y="46" fill="#344c43" font-size="10" letter-spacing="4">A LITTLE ROOM TO</text>
+            <text x="25" y="98" fill="#344c43" font-family="Georgia,serif" font-size="49" font-style="italic">explore.</text>
+          </svg>
+          <span class="artboard-caption">Untitled landscape · 100%</span>
+        </div>
+        <aside class="layers"><span>Layers</span><i></i><i></i><i></i><span>Properties</span><i></i></aside>
+        <div class="floating-tip"><span class="tip-icon">✦</span><div><strong>Your first idea starts here</strong><small>Try a tool. Make it your own.</small></div><span>→</span></div>
+      </div>
+    ) : kind === 'guide' ? (
+      <div class="guide-app">
+        <div class="guide-art"><div class="flower flower-one"></div><div class="flower flower-two"></div><div class="flower flower-three"></div><span>Make something<br /><em>unexpected.</em></span></div>
+        <div class="guide-panel">
+          <span class="micro">QUICK SKILL GUIDE</span>
+          <h4>A little help.<br />A lot of possibility.</h4>
+          <p>Bring your idea into focus.</p>
+          <div class="guide-step"><b>01</b><span>Choose your subject</span><i>✓</i></div>
+          <div class="guide-step active"><b>02</b><span>Find a new perspective</span><i>→</i></div>
+          <div class="guide-step"><b>03</b><span>Make it yours</span></div>
+          <span class="guide-cta">Show me how ↗</span>
+        </div>
+      </div>
+    ) : (
+      <div class="home-app">
+        <aside class="home-sidebar"><strong>studio.</strong><span class="selected">⌂ &nbsp; Home</span><span>▧ &nbsp; Your work</span><span>✦ &nbsp; Discover</span><span>◷ &nbsp; Learn</span></aside>
+        <div class="home-main">
+          <span class="micro">A SPACE FOR YOUR NEXT IDEA</span>
+          <h4>What will you make today?</h4>
+          <div class="prompt-box"><span>✦ &nbsp; Start with a little imagination...</span><b>↑</b></div>
+          <p>Pick up where you left off</p>
+          <div class="home-thumbnails"><div><i></i><span>New perspectives</span></div><div><i></i><span>Color study</span></div><div><i></i><span>Fresh starts</span></div></div>
+        </div>
+      </div>
+    )}
+  </div>
+  <span class="scene-caption">Concept illustration / not a shipped interface</span>
+</div>
+
+<style>
+  .product-scene { position: relative; display: grid; place-items: center; min-height: 420px; padding: 48px 30px; overflow: hidden; isolation: isolate; }
+  .scene-canvas { background: #d8e5de; }
+  .scene-guide { background: #dedbf0; }
+  .scene-home { background: #e9cdbb; }
+  .scene-orbit { position: absolute; width: 370px; height: 370px; border: 1px solid #ffffff80; border-radius: 50%; z-index: -1; }
+  .scene-orbit::after { content: ''; position: absolute; inset: -35px; border: 1px solid #ffffff50; border-radius: 50%; }
+  .product-window { width: 100%; max-width: 590px; background: #f9faf8; border: 1px solid #ffffff90; border-radius: 9px; overflow: hidden; box-shadow: 0 22px 45px #202b3426; color: #29362e; font-family: Arial, sans-serif; transform: rotate(-3deg); transition: transform .4s ease; }
+  .scene-guide .product-window { transform: rotate(3deg); }
+  .scene-home .product-window { transform: rotate(-2deg); }
+  .window-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #dde2dc; font-size: 8px; background: #f7f8f5; }
+  .window-dots { display: flex; gap: 4px; }
+  .window-dots i { width: 5px; height: 5px; background: #c7cec7; border-radius: 50%; }
+  .window-avatar { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #d8e5de; font-size: 7px; }
+  .canvas-app { position: relative; display: grid; grid-template-columns: 30px 1fr 70px; min-height: 265px; background: #e9ece7; }
+  .tool-rail { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 16px 0; background: #f9faf8; font-size: 11px; }
+  .artboard { padding: 20px 25px 36px; }
+  .artboard svg { display: block; width: 100%; max-height: 230px; }
+  .artboard-caption { display: block; text-align: center; font-size: 6px; margin-top: 9px; color: #5d6d63; }
+  .layers { background: #f9faf8; padding: 14px 8px; display: flex; flex-direction: column; gap: 10px; font-size: 7px; }
+  .layers i { height: 20px; background: #e6ebe4; border-radius: 2px; }
+  .floating-tip { position: absolute; bottom: 16px; left: 18%; right: 12%; background: #fff; box-shadow: 0 4px 16px #17251b20; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 6px; font-size: 10px; }
+  .floating-tip small { display: block; color: #768477; font-size: 7px; margin-top: 4px; }
+  .floating-tip > span:last-child { margin-left: auto; }
+  .tip-icon { color: #567b57; font-size: 20px; }
+  .guide-app { display: grid; grid-template-columns: 1fr 1fr; min-height: 280px; }
+  .guide-art { position: relative; background: #233f39; overflow: hidden; display: flex; align-items: end; padding: 20px; }
+  .guide-art > span { position: relative; color: #f8edd0; font-size: 25px; line-height: 1.1; font-family: Georgia, serif; }
+  .flower { position: absolute; height: 110px; width: 110px; background: #d1a7f2; border-radius: 12% 75% 20% 75%; transform: rotate(30deg); }
+  .flower-one { top: 18px; left: 28px; }
+  .flower-two { top: 75px; left: 110px; background: #eec862; transform: rotate(80deg); }
+  .flower-three { top: -20px; left: 130px; background: #93b9a1; transform: rotate(155deg); }
+  .guide-panel { padding: 22px 16px; background: #fbfaf7; }
+  .micro { font-size: 6px; letter-spacing: 1px; color: #69776c; }
+  h4 { font-size: 19px; letter-spacing: -.5px; margin: 12px 0; line-height: 1.15; }
+  .guide-panel p { font-size: 8px; color: #6e776f; margin: 0 0 18px; }
+  .guide-step { display: flex; align-items: center; gap: 8px; padding: 10px 6px; border-top: 1px solid #e4e5df; font-size: 7px; }
+  .guide-step b { color: #788378; font-size: 6px; }
+  .guide-step i { margin-left: auto; font-style: normal; }
+  .guide-step.active { background: #eeebfa; border: 1px solid #d7cfed; border-radius: 4px; }
+  .guide-cta { display: block; margin-top: 14px; color: #5e5089; font-size: 8px; }
+  .home-app { display: grid; grid-template-columns: 95px 1fr; min-height: 270px; }
+  .home-sidebar { padding: 20px 12px; display: flex; flex-direction: column; gap: 18px; font-size: 8px; border-right: 1px solid #e8e8e3; }
+  .home-sidebar strong { font-size: 17px; margin-bottom: 10px; }
+  .selected { color: #765444; }
+  .home-main { padding: 22px 18px; }
+  .home-main h4 { font-size: 21px; }
+  .prompt-box { padding: 12px 8px; border: 1px solid #d9d7ce; border-radius: 5px; display: flex; justify-content: space-between; gap: 8px; font-size: 7px; }
+  .prompt-box b { background: #293b34; color: #fff; padding: 2px 4px; border-radius: 3px; }
+  .home-main p { font-size: 8px; margin: 24px 0 10px; }
+  .home-thumbnails { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; font-size: 6px; }
+  .home-thumbnails i { display: block; height: 60px; border-radius: 3px; margin-bottom: 7px; background: linear-gradient(145deg,#aac4b3 40%,#345a49 40% 60%,#e2cea6 60%); }
+  .home-thumbnails > div:nth-child(2) i { background: radial-gradient(circle at 60% 40%,#ecca67 25%,transparent 26%),#bdafda; }
+  .home-thumbnails > div:nth-child(3) i { background: linear-gradient(45deg,#bd8067 50%,#e9bd97 50%); }
+  .scene-caption { position: absolute; bottom: 16px; font: 8px Arial,sans-serif; letter-spacing: .7px; color: #3f474d; }
+  @media (max-width: 600px) { .product-scene { min-height: 310px; padding: 35px 20px; } .canvas-app { min-height: 215px; grid-template-columns: 24px 1fr 45px; } .artboard { padding: 15px; } .guide-art > span { font-size: 20px; } .guide-panel { padding: 18px 12px; } .home-app { grid-template-columns: 70px 1fr; } .home-sidebar { padding: 18px 8px; } .home-main { padding: 20px 12px; } .home-main h4 { font-size: 17px; } }
+  @media (prefers-reduced-motion: reduce) { .product-window { transition: none; } }
+</style>

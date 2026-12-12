@@ -16,7 +16,7 @@ const projects = [
     color: 'green',
   },
   {
-    id: 'guide', category: 'IN-PRODUCT LEARNING / SYSTEMS', name: 'Less searching.\nMore making.',
+    id: 'guide', category: 'IN-PRODUCT LEARNING / SYSTEMS', name: 'Less searching,\nmore creating.',
     product: 'Quick skill guide', description: 'Partnering with Data Science to design outcome-based learning that turns new skills into lasting editing habits.',
     color: 'purple',
   },
@@ -58,13 +58,18 @@ const projects = [
       <main id="main">
         {page === 'work' && <>
         <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-petals" aria-hidden="true">
+          <div class="hero-petals" data-shape="bauhaus" data-cycle aria-hidden="true">
             <span class="petal petal-lilac" data-depth="18"></span>
             <span class="petal petal-peach" data-depth="32"></span>
             <span class="petal petal-sage" data-depth="24"></span>
+            <div class="canvas-select"><span class="canvas-tag">Shapes · 3 layers</span><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="hero-meta">
+            <span class="hero-coords" aria-hidden="true">X 0 &nbsp; Y 0</span>
+            <button type="button" class="motion-toggle" hidden><svg class="icon-pause" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="3" height="8" rx="1" /><rect x="6" y="1" width="3" height="8" rx="1" /></svg><svg class="icon-play" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6a.6.6 0 0 0 .9.5l6.2-3.8a.6.6 0 0 0 0-1L2.9.7a.6.6 0 0 0-.9.5Z" /></svg><span class="motion-label">Pause</span></button>
           </div>
           <h1 id="hero-title" class="hero-claim">Shaping the <em class="swash">next generation<svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 90 6, 190 4, 270 10 S 370 18, 396 8" /></svg></em><br /> of creative tools.</h1>
-          <p class="hero-support">Staff Product Designer at Adobe. For a decade I’ve worked across its pro imaging ecosystem—desktop, web, and mobile—bringing a design and engineering background to product strategy, prototyping, and cross-functional teams.</p>
+          <p class="hero-support">Staff Product Designer at Adobe. For a decade I’ve worked across its pro imaging ecosystem, on desktop, web, and mobile, bringing a design and engineering background to product strategy, prototyping, and cross-functional teams.</p>
         </section>
 
         <section id="work" class="work-section" aria-labelledby="work-title">
@@ -94,7 +99,7 @@ const projects = [
           <div class="about-copy">
             <span class="eyebrow"><span class="palette-dots" aria-hidden="true"><i></i><i></i><i></i></span>THE PERSON BEHIND THE WORK</span>
             <h1 id="about-title">A little <em>about me.</em></h1>
-            <h3>Hi, I’m Morgan.</h3>
+            <h2 class="about-hello">Hi, I’m Morgan.</h2>
             <p>I’m a Staff designer at Adobe, with a decade of experience shaping creative tools across desktop, web, and mobile.</p>
             <p>My background spans design and engineering. I’m interested in the space where thoughtful product design, user growth, and strategic leadership meet.</p>
             <div class="personal-details">
@@ -120,6 +125,7 @@ const projects = [
             <div class="reveal"><span>01 / FIND THE RIGHT PROBLEM</span><h3>Clarity before solutions</h3><p>I start by understanding what people need, questioning assumptions, and finding where design can make the biggest impact. Then I work to turn ambiguity into a direction teams can get behind.</p></div>
             <div class="reveal"><span>02 / THINK BIG, SWEAT THE SMALL STUFF</span><h3>Strategy and craft go hand in hand</h3><p>I love connecting the dots across experiences, but I'm just as invested in the details that make something feel intuitive. I believe the best ideas get stronger through making, testing, and refining.</p></div>
             <div class="reveal"><span>03 / BUILD FOR WHAT'S NEXT</span><h3>Good design should go further than one feature</h3><p>I look for opportunities to create patterns, systems, and shared approaches that help teams build more consistently, move with purpose, and make better experiences over time.</p></div>
+            <div class="reveal"><span>04 / DESIGN FOR EVERYONE</span><h3>Accessibility is built in, not bolted on</h3><p>I design with accessibility in mind from the first sketch, not as a final check. As a Design Accessibility Certified Expert (DACE) through Adobe’s internal certification program, I help teams build experiences that work for more people from day one.</p></div>
           </div>
         </section>
         </>}
@@ -383,14 +389,117 @@ const projects = [
           });
         }, { passive: true });
       }
-      petals.forEach(petal => petal.addEventListener('click', () => {
-        petal.classList.remove('spin');
-        void petal.offsetWidth;
-        petal.classList.add('spin');
+      petals.forEach(petal => petal.addEventListener('click', event => {
+        if (shapeMoved) { event.stopImmediatePropagation(); return; }
+        petal.animate([{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(360deg) scale(1.08)' }], { duration: 800, easing: 'cubic-bezier(.3,1.4,.5,1)', composite: 'add' });
       }));
-      petals.forEach(petal => petal.addEventListener('animationend', event => {
-        if (event.animationName === 'petal-spin') petal.classList.remove('spin');
-      }));
+      let shapeMoved = false;
+      const shapeHost = document.querySelector<HTMLElement>('.hero-petals');
+      const cycleShapes = ['petals', 'geometric', 'bauhaus', 'blobs'];
+      // Starts on Bauhaus, which is also the static state for reduced motion.
+      // WCAG 2.2.2: looping motion needs a pause control. Preference persists across visits.
+      let motionPaused = false;
+      const motionToggle = document.querySelector<HTMLButtonElement>('.motion-toggle');
+      if (shapeHost && motionToggle && motionOK) {
+        const setPaused = (paused: boolean) => {
+          motionPaused = paused;
+          shapeHost.classList.toggle('motion-paused', paused);
+          motionToggle.classList.toggle('is-paused', paused);
+          motionToggle.querySelector('.motion-label')!.textContent = paused ? 'Play' : 'Pause';
+        };
+        try { setPaused(localStorage.getItem('hero-motion') === 'paused'); } catch {}
+        motionToggle.hidden = false;
+        motionToggle.addEventListener('click', () => {
+          setPaused(!motionPaused);
+          try { localStorage.setItem('hero-motion', motionPaused ? 'paused' : 'playing'); } catch {}
+        });
+      }
+      if (shapeHost && motionOK) {
+        let step = cycleShapes.indexOf('bauhaus');
+        window.setInterval(() => {
+          if (document.hidden || motionPaused) return;
+          step = (step + 1) % cycleShapes.length;
+          shapeHost.dataset.shape = cycleShapes[step];
+        }, 4200);
+      }
+
+      const hero = document.querySelector<HTMLElement>('.hero');
+      // Direct manipulation: drag the shape group, resize from the corner handles, double-click to reset.
+      const selectBox = shapeHost?.querySelector<HTMLElement>('.canvas-select');
+      const canvasTag = shapeHost?.querySelector<HTMLElement>('.canvas-tag');
+      if (shapeHost && selectBox && hero) {
+        const tagLabel = canvasTag?.textContent ?? '';
+        let dx = 0, dy = 0, scale = 1;
+        const apply = () => {
+          shapeHost.style.setProperty('--dx', `${dx}px`);
+          shapeHost.style.setProperty('--dy', `${dy}px`);
+          shapeHost.style.setProperty('--s', String(scale));
+        };
+        const setTag = (text: string) => { if (canvasTag) canvasTag.textContent = text; };
+        const handles = [...selectBox.querySelectorAll('i')];
+        shapeHost.addEventListener('pointerdown', event => {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          shapeMoved = false;
+          shapeHost.classList.add('is-active');
+          const handleIndex = handles.indexOf(event.target as HTMLElement);
+          const start = { x: event.clientX, y: event.clientY, dx, dy, scale };
+          const startBox = selectBox.getBoundingClientRect();
+          const heroBox = hero.getBoundingClientRect();
+          // Opposite corner stays pinned while resizing.
+          const pinRight = handleIndex === 0 || handleIndex === 2;
+          const pinBottom = handleIndex === 0 || handleIndex === 1;
+          if (handleIndex >= 0) shapeHost.dataset.resizing = handleIndex === 0 || handleIndex === 3 ? 'nwse' : 'nesw';
+          const pin = { x: pinRight ? startBox.right : startBox.left, y: pinBottom ? startBox.bottom : startBox.top };
+          const move = (e: PointerEvent) => {
+            const mx = e.clientX - start.x, my = e.clientY - start.y;
+            if (!shapeMoved && Math.hypot(mx, my) < 4) return;
+            shapeMoved = true;
+            shapeHost.classList.add('is-dragging');
+            if (handleIndex < 0) {
+              dx = start.dx + Math.max(heroBox.left - startBox.left, Math.min(heroBox.right - startBox.right, mx));
+              dy = start.dy + Math.max(heroBox.top - startBox.top, Math.min(heroBox.bottom - startBox.bottom, my));
+              apply();
+              setTag(`X ${Math.round(startBox.left + mx - heroBox.left)}   Y ${Math.round(startBox.top + my - heroBox.top)}`);
+            } else {
+              const k = Math.max(Math.abs(e.clientX - pin.x) / startBox.width, Math.abs(e.clientY - pin.y) / startBox.height);
+              scale = Math.max(.4, Math.min(2.2, start.scale * k));
+              apply();
+              const now = selectBox.getBoundingClientRect();
+              dx += pin.x - (pinRight ? now.right : now.left);
+              dy += pin.y - (pinBottom ? now.bottom : now.top);
+              apply();
+              setTag(`W ${Math.round(now.width)}   H ${Math.round(now.height)}`);
+            }
+          };
+          const end = () => {
+            removeEventListener('pointermove', move);
+            removeEventListener('pointerup', end);
+            removeEventListener('pointercancel', end);
+            shapeHost.classList.remove('is-dragging');
+            delete shapeHost.dataset.resizing;
+            setTag(tagLabel);
+          };
+          addEventListener('pointermove', move);
+          addEventListener('pointerup', end);
+          addEventListener('pointercancel', end);
+        });
+        shapeHost.addEventListener('dblclick', () => {
+          shapeHost.classList.add('is-resetting');
+          dx = 0; dy = 0; scale = 1;
+          apply();
+          window.setTimeout(() => shapeHost.classList.remove('is-resetting'), 600);
+        });
+        document.addEventListener('pointerdown', event => {
+          if (!shapeHost.contains(event.target as Node)) shapeHost.classList.remove('is-active');
+        });
+      }
+      const coords = document.querySelector<HTMLElement>('.hero-coords');
+      hero?.addEventListener('pointermove', event => {
+        if (!coords) return;
+        const box = hero.getBoundingClientRect();
+        coords.textContent = `X ${Math.round(event.clientX - box.left)}   Y ${Math.round(event.clientY - box.top)}`;
+      });
 
       document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button => {
         const status = button.parentElement?.querySelector<HTMLElement>('.copy-status');
@@ -430,7 +539,7 @@ const projects = [
       .skip-link:focus { top: 10px; }
       .portfolio { max-width: 1600px; margin: auto; padding: 0 6%; }
       .site-header { display: flex; justify-content: space-between; align-items: center; padding: 34px 0; border-bottom: 1px solid var(--line); }
-      .wordmark { font-family: var(--font-display); font-size: 25px; font-weight: 500; letter-spacing: -.5px; }
+      .wordmark { padding-block: 2px; margin-block: -2px; font-family: var(--font-display); font-size: 25px; font-weight: 500; letter-spacing: -.5px; }
       nav { display: flex; align-items: center; gap: 36px; font-size: 12px; }
       nav a { padding: 8px 0; }
       nav a[aria-current="page"] { border-bottom: 1px solid var(--ink); }
@@ -477,7 +586,8 @@ const projects = [
       .about-copy > .eyebrow { color: var(--muted); }
       .about-copy h1 { font: 400 clamp(40px,4vw,60px)/1.15 var(--font-display); letter-spacing: -1px; margin: 20px 0 28px; }
       .about-copy h1 em { font-weight: 400; }
-      .about-copy h3 { font-size: 22px; font-weight: 500; margin-bottom: 14px; }
+      .about-copy h3, .about-copy .about-hello { font-size: 22px; font-weight: 500; margin-bottom: 14px; }
+      .about-copy .about-hello { margin-top: 1em; }
       .about-copy > p { max-width: 460px; font-size: 14px; line-height: 1.8; color: var(--muted); margin-bottom: 16px; }
       .personal-details { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 25px; }
       .personal-details p { font-size: 13px; line-height: 1.8; color: var(--muted); max-width: 420px; margin: 10px 0; }
@@ -661,7 +771,7 @@ const projects = [
       [data-direction="blend"] .about-portrait { border-radius: 48% 48% 10px 10px; background: #f5e9df; }
 
       /* Signature accents: petals and pastels borrowed from the project art. */
-      body { --sage: #93b9a1; --lilac: #c9a9ec; --marigold: #eec862; --peach: #f2b597; --sage-soft: #eaf0e9; --lilac-soft: #eee7f5; --peach-soft: #fae8df; }
+      body { --sage: #7eaa8f; --lilac: #b996e8; --marigold: #eec862; --peach: #e06a3b; --sage-soft: #eaf0e9; --lilac-soft: #eee7f5; --peach-soft: #fbe3d8; }
       .scroll-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 50; transform-origin: 0 50%; transform: scaleX(var(--progress, 0)); background: linear-gradient(90deg, var(--sage), var(--lilac), var(--peach)); pointer-events: none; }
       .petal { display: block; border-radius: 12% 75% 20% 75%; }
       .petal-sage { background: var(--sage); }
@@ -673,15 +783,20 @@ const projects = [
       .site-header nav a:not([aria-current="page"]) { background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1px no-repeat; transition: background-size .3s ease; }
       .site-header nav a:not([aria-current="page"]):hover { background-size: 100% 1px; }
       .hero { position: relative; }
-      .hero-petals { position: absolute; top: 40px; right: 2%; width: 220px; height: 200px; }
-      .hero-petals .petal { position: absolute; cursor: pointer; transition: translate .6s cubic-bezier(.2,.8,.2,1); animation: petal-float 7s ease-in-out infinite; }
+      .hero-petals { position: absolute; top: 40px; right: 2%; width: 220px; height: 200px; z-index: 0; translate: var(--dx, 0) var(--dy, 0); scale: calc(var(--base-scale, 1) * var(--s, 1)); cursor: grab; touch-action: none; user-select: none; }
+      .hero-petals { --cursor-nwse: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path transform='rotate(45 12 12)' d='M2.5 12 8 6.5v3.75h8V6.5l5.5 5.5-5.5 5.5v-3.75H8v3.75z' fill='%23000' stroke='%23fff' stroke-width='1.25' stroke-linejoin='round'/></svg>") 12 12, nwse-resize; --cursor-nesw: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path transform='rotate(-45 12 12)' d='M2.5 12 8 6.5v3.75h8V6.5l5.5 5.5-5.5 5.5v-3.75H8v3.75z' fill='%23000' stroke='%23fff' stroke-width='1.25' stroke-linejoin='round'/></svg>") 12 12, nesw-resize; }
+      .hero-petals.is-dragging, .hero-petals.is-dragging * { cursor: grabbing; }
+      .hero-petals[data-resizing="nwse"], .hero-petals[data-resizing="nwse"] * { cursor: var(--cursor-nwse); }
+      .hero-petals[data-resizing="nesw"], .hero-petals[data-resizing="nesw"] * { cursor: var(--cursor-nesw); }
+      .hero-petals.is-resetting { transition: translate .5s cubic-bezier(.2,.8,.2,1), scale .5s cubic-bezier(.2,.8,.2,1); }
+      .hero-petals .petal { position: absolute; cursor: inherit; transition: translate .6s cubic-bezier(.2,.8,.2,1); animation: petal-float 7s ease-in-out infinite; }
       .hero-petals .petal-lilac { top: 34px; left: 10px; width: 92px; height: 92px; rotate: 30deg; }
       .hero-petals .petal-peach { top: 0; left: 96px; width: 64px; height: 64px; rotate: 155deg; animation-delay: -2.4s; }
       .hero-petals .petal-sage { top: 104px; left: 118px; width: 74px; height: 74px; rotate: 80deg; animation-delay: -4.6s; }
-      .hero-petals .petal.spin { animation: petal-spin .8s cubic-bezier(.3,1.4,.5,1); }
       @keyframes petal-float { 50% { transform: translateY(-10px) rotate(6deg); } }
-      @keyframes petal-spin { to { transform: rotate(360deg) scale(1.08); } }
       .hero .hero-claim { position: relative; isolation: isolate; }
+      /* Copy sits above the draggable shapes but lets the pointer through to them. */
+      .hero .hero-claim, .hero .hero-support { position: relative; z-index: 1; pointer-events: none; }
       .swash { position: relative; white-space: nowrap; }
       .swash svg { position: absolute; left: -2%; bottom: -.02em; width: 104%; height: .2em; overflow: visible; z-index: -1; }
       .swash path { fill: none; stroke: var(--marigold); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 460; stroke-dashoffset: 460; animation: swash-draw 1.1s .35s cubic-bezier(.6,0,.2,1) forwards; }
@@ -705,6 +820,7 @@ const projects = [
       .principles > div > span::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--sage); vertical-align: 1px; }
       .principles > div:nth-child(2) > span::before { background: var(--lilac); }
       .principles > div:nth-child(3) > span::before { background: var(--peach); }
+      .principles > div:nth-child(4) > span::before { background: var(--marigold); }
       .site-footer { border-top: 0; padding-top: 10px; }
       .footer-main { position: relative; overflow: hidden; padding: 40px; border-radius: 18px; background: var(--ink); color: var(--bg); }
       .footer-intro p { color: #fffbf8bf; }
@@ -721,9 +837,60 @@ const projects = [
       .footer-email:hover .copy-icon { background: var(--bg); color: var(--ink); transform: rotate(-8deg); }
       .copy-label { position: absolute; left: 0; bottom: 100%; padding: 4px 10px; border-radius: 20px; background: var(--sage); color: #1f3326; font-size: 11px; opacity: 0; translate: 0 6px; transition: opacity .2s ease, translate .25s ease; pointer-events: none; white-space: nowrap; }
       .footer-email.copied .copy-label { opacity: 1; translate: 0 0; }
-      @media (max-width: 1000px) { .hero-petals { width: 150px; height: 140px; top: 10px; scale: .7; transform-origin: top right; } }
+      /* Alternate hero shape sets (exploration). "petals" is the original default. */
+      .hero-petals .petal { transition: translate .6s cubic-bezier(.2,.8,.2,1), border-radius .5s ease, width .5s ease, height .5s ease, rotate .5s ease; }
+      .hero-petals[data-shape="geometric"] .petal-lilac { width: 96px; height: 96px; border-radius: 50%; rotate: 0deg; }
+      .hero-petals[data-shape="geometric"] .petal-peach { top: 4px; left: 110px; width: 74px; height: 66px; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); rotate: 12deg; }
+      .hero-petals[data-shape="geometric"] .petal-sage { width: 62px; height: 62px; border-radius: 6px; rotate: 20deg; }
+      .hero-petals[data-shape="bauhaus"] .petal-lilac { top: 54px; left: 0; width: 118px; height: 59px; border-radius: 118px 118px 0 0; rotate: -18deg; }
+      .hero-petals[data-shape="bauhaus"] .petal-peach { top: 4px; left: 146px; width: 24px; height: 88px; border-radius: 2px; rotate: -30deg; }
+      .hero-petals[data-shape="bauhaus"] .petal-sage { top: 108px; left: 110px; width: 78px; height: 78px; border-radius: 50%; background: none; border: 14px solid var(--sage); box-sizing: border-box; rotate: 0deg; }
+      .hero-petals[data-shape="blobs"] .petal { mix-blend-mode: multiply; animation: petal-float 7s ease-in-out infinite, blob-morph 9s ease-in-out infinite alternate; }
+      .hero-petals[data-shape="blobs"] .petal-lilac { width: 112px; height: 104px; border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; }
+      .hero-petals[data-shape="blobs"] .petal-peach { top: 6px; left: 88px; width: 84px; height: 80px; animation-delay: -2.4s, -3s; }
+      .hero-petals[data-shape="blobs"] .petal-sage { top: 96px; left: 96px; width: 92px; height: 86px; animation-delay: -4.6s, -6s; }
+      @keyframes blob-morph {
+        0% { border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; }
+        50% { border-radius: 63% 37% 41% 59% / 58% 62% 38% 42%; }
+        100% { border-radius: 36% 64% 52% 48% / 38% 55% 45% 62%; }
+      }
+      /* Morph: the whole set transitions together, petals → geometric → bauhaus → blobs. */
+      .hero-petals[data-cycle] .petal { box-sizing: border-box; border: 0 solid var(--sage); mix-blend-mode: multiply; clip-path: polygon(50% -100%, 250% 150%, -150% 150%); animation-name: petal-float; transition: translate .6s cubic-bezier(.2,.8,.2,1), top 1.6s cubic-bezier(.65,0,.25,1), left 1.6s cubic-bezier(.65,0,.25,1), width 1.6s cubic-bezier(.65,0,.25,1), height 1.6s cubic-bezier(.65,0,.25,1), rotate 1.6s cubic-bezier(.65,0,.25,1), border-radius 1.6s cubic-bezier(.65,0,.25,1), border-width 1.6s cubic-bezier(.65,0,.25,1), background-color 1.6s ease, clip-path 1.6s cubic-bezier(.65,0,.25,1); }
+      .hero-petals[data-cycle][data-shape="geometric"] .petal-peach { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+      .hero-petals[data-cycle][data-shape="bauhaus"] .petal-sage { border-width: 14px; }
+
+      /* Tweak 1 — canvas: shapes read as a selected group in a design tool. */
+      .canvas-select { display: none; position: absolute; inset: -22px -50px -34px -24px; border: 1px solid #2f7cf6; pointer-events: none; }
+      .hero-petals:hover .canvas-select, .hero-petals.is-active .canvas-select { display: block; }
+      .canvas-select i { position: absolute; width: 9px; height: 9px; pointer-events: auto; box-sizing: border-box; scale: calc(1 / var(--s, 1)); background: #fff; border: 1px solid #2f7cf6; translate: -50% -50%; }
+      .canvas-select i:nth-of-type(1) { cursor: var(--cursor-nwse); top: 0; left: 0; }
+      .canvas-select i:nth-of-type(2) { cursor: var(--cursor-nesw); top: 0; left: 100%; }
+      .canvas-select i:nth-of-type(3) { cursor: var(--cursor-nesw); top: 100%; left: 0; }
+      .canvas-select i:nth-of-type(4) { cursor: var(--cursor-nwse); top: 100%; left: 100%; }
+      .canvas-tag { position: absolute; left: -1px; bottom: calc(100% + 6px); padding: 2px 6px; border-radius: 3px; background: #2f7cf6; color: #fff; font: 500 10px/1.4 var(--font-ui); letter-spacing: .3px; white-space: pre; transform-origin: 0 100%; scale: calc(1 / var(--s, 1)); }
+
+      /* Precise claim: tighter Ivy Mode with the key phrase in Futura. */
+      .hero .hero-claim { letter-spacing: -.045em; line-height: .96; }
+      .hero .hero-claim em { font-family: var(--font-ui); font-style: normal; font-weight: 500; letter-spacing: -.05em; font-size: .9em; }
+
+      /* Interface details: faint grid, ruler ticks, live cursor coordinates. */
+      .hero-meta { position: absolute; right: 0; bottom: 18px; z-index: 1; display: flex; align-items: center; gap: 18px; }
+      .hero-coords { font: 11px var(--font-ui); letter-spacing: 1px; color: var(--muted); white-space: pre; }
+      .motion-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font: 11px var(--font-ui); letter-spacing: 1px; cursor: pointer; }
+      .motion-toggle:hover { color: var(--ink); border-color: var(--ink); }
+      .motion-toggle svg { fill: currentColor; }
+      .motion-toggle .icon-play, .motion-toggle.is-paused .icon-pause { display: none; }
+      .motion-toggle.is-paused .icon-play { display: block; }
+      .motion-toggle[hidden] { display: none; }
+      .hero-petals.motion-paused .petal { animation-play-state: paused; }
+      .hero { isolation: isolate; }
+      .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(#66350012 1px, transparent 1px), linear-gradient(90deg, #66350012 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(90deg, transparent, #000 55%); }
+      .hero::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px; pointer-events: none; background: repeating-linear-gradient(90deg, #66350040 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, #66350066 0 1px, transparent 1px 48px); background-size: 100% 4px, 100% 8px; background-repeat: no-repeat; }
+
+      @media (max-width: 650px), (hover: none) { .hero-coords { display: none; } }
+      @media (max-width: 1000px) { .hero-petals { width: 150px; height: 140px; top: 10px; --base-scale: .7; transform-origin: top right; } }
       @media (max-width: 650px) {
-        .hero-petals { display: none; }
+        .hero-petals, .hero-meta .motion-toggle { display: none; }
         .footer-main { padding: 28px; }
       }
       @media (prefers-reduced-motion: reduce) { .swash path { stroke-dashoffset: 0; } .js .reveal { opacity: 1; translate: none; } }

@@ -692,7 +692,7 @@ const projects = [
       }));
       let shapeMoved = false;
       const shapeHost = document.querySelector<HTMLElement>('.hero-petals');
-      const cycleShapes = ['bauhaus', 'blobs', 'geometric', 'petals'];
+      const cycleShapes = ['bauhaus', 'petals', 'geometric', 'blobs'];
       // Alternates hard-edged and soft sets so each step reads as a clear change.
       // Starts on Bauhaus, which is also the static state for reduced motion.
       // WCAG 2.2.2: looping motion needs a pause control. Preference persists across visits.
@@ -1213,7 +1213,7 @@ const projects = [
         50% { border-radius: 63% 37% 41% 59% / 58% 62% 38% 42%; }
         100% { border-radius: 36% 64% 52% 48% / 38% 55% 45% 62%; }
       }
-      /* Morph: the whole set transitions together, bauhaus → blobs → geometric → petals. */
+      /* Morph: the whole set transitions together, bauhaus → petals → geometric → blobs. */
       .hero-petals[data-cycle] .petal { box-sizing: border-box; border: 0 solid var(--sage); mix-blend-mode: multiply; clip-path: polygon(50% -100%, 250% 150%, -150% 150%); animation-name: petal-float; transition: translate .6s cubic-bezier(.2,.8,.2,1), top 1.6s cubic-bezier(.65,0,.25,1), left 1.6s cubic-bezier(.65,0,.25,1), width 1.6s cubic-bezier(.65,0,.25,1), height 1.6s cubic-bezier(.65,0,.25,1), rotate 1.6s cubic-bezier(.65,0,.25,1), border-radius 1.6s cubic-bezier(.65,0,.25,1), border-width 1.6s cubic-bezier(.65,0,.25,1), background-color 1.6s ease, clip-path 1.6s cubic-bezier(.65,0,.25,1); }
       .hero-petals[data-cycle][data-shape="geometric"] .petal-peach { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
       .hero-petals[data-cycle][data-shape="bauhaus"] .petal-sage { border-width: 14px; }

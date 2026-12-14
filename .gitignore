@@ -25,3 +25,9 @@ pnpm-debug.log*
 
 # large assets not suitable for git
 *.pdf
+
+# Plaintext case studies stay local; only the encrypted file is committed
+src/data/portfolio-case-studies.json
+
+# Plaintext case-study media stays local; encrypted copies live in public/case-media
+src/data/case-media/

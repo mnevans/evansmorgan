@@ -1,0 +1,12 @@
+---
+import PortfolioExploration from '../../components/PortfolioExploration.astro';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map(project => ({ params: { slug: project.slug }, props: { caseId: project.id } }));
+}
+
+const { caseId } = Astro.props;
+---
+
+<PortfolioExploration page="case" caseId={caseId} />

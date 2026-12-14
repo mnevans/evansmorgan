@@ -49,8 +49,12 @@ Both pages use a compact global footer with the provided email, LinkedIn,
 and Instagram links. The footer heading uses Futura PT; the main navigation
 contains only Selected Work and About Me, with no separate contact tab or panel.
 
-Project previews use a password pill and compact dialog before opening a case
-study. Case-study content is encrypted (AES-GCM, PBKDF2-derived key) and only
+Project previews use a password pill and compact dialog; the correct password
+opens the case study as its own page (`/work/discover-mode/`,
+`/work/quick-skill-guide/`, `/work/cross-app-home/`), with All work and
+wrap-around Previous/Next links. Access is remembered in `sessionStorage` for the
+browser tab, lapsing after two hours without a page visit; a locked case URL
+shows the same dialog, and closing it returns home. Case-study content is encrypted (AES-GCM, PBKDF2-derived key) and only
 decrypted in the visitor's browser after they enter the password, so the
 readable copy never ships in the repo or the built site.
 
@@ -121,7 +125,9 @@ src/
     index.astro                # selected work
     about.astro                # About Me + design approach
     404.astro                  # not-found page
+    work/[slug].astro          # one page per case study
   data/
+    projects.ts                # project cards, slugs, and order
     portfolio-case-studies.enc.json # encrypted case studies (committed)
     portfolio-case-studies.json     # plaintext source (git-ignored)
     case-media/                     # plaintext screenshots (git-ignored)

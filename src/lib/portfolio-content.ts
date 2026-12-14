@@ -24,6 +24,16 @@ export interface PortfolioCase {
     note?: string;
   };
   takeaway: string;
+  story: PortfolioStory;
+}
+
+/** A shorter, scannable telling of the case. Chapter figures index into the gallery figures (groups flattened in order), followed by nextSteps.figures. */
+export interface PortfolioStory {
+  glance: { label: string; text?: string; tags?: string[] }[];
+  chapters: { label: string; heading: string; text: string; figures?: number[]; captions?: boolean }[];
+  impact: { value: string; label: string }[];
+  impactNote?: string;
+  more?: { heading: string; points: string[] }[];
 }
 
 export interface PortfolioImage {
@@ -119,6 +129,19 @@ function isGallery(value: unknown): boolean {
     && (value.groups === undefined || (Array.isArray(value.groups) && value.groups.length > 0 && value.groups.every(isGalleryGroup))));
 }
 
+function isStory(value: unknown): boolean {
+  return isRecord(value)
+    && Array.isArray(value.glance) && value.glance.length > 0
+    && value.glance.every(item => isRecord(item) && isText(item.label) && (isText(item.text) || isTextList(item.tags)))
+    && Array.isArray(value.chapters) && value.chapters.length > 0
+    && value.chapters.every(item => isRecord(item) && ['label', 'heading', 'text'].every(key => isText(item[key]))
+      && (item.figures === undefined || (Array.isArray(item.figures) && item.figures.every(index => Number.isInteger(index) && index >= 0))))
+    && Array.isArray(value.impact) && value.impact.length > 0
+    && value.impact.every(item => isRecord(item) && isText(item.value) && isText(item.label))
+    && (value.impactNote === undefined || isText(value.impactNote))
+    && (value.more === undefined || (Array.isArray(value.more) && value.more.every(item => isRecord(item) && isText(item.heading) && isTextList(item.points))));
+}
+
 function isSection(value: unknown): boolean {
   return isRecord(value) && isText(value.heading) && isText(value.lead) && isTextList(value.points)
     && (value.details === undefined || isTextList(value.details));
@@ -138,7 +161,8 @@ function isPortfolioCase(value: unknown): value is PortfolioCase {
     && isGallery(value.gallery)
     && Array.isArray(value.sections) && value.sections.length > 0
     && value.sections.every(isSection)
-    && isNextSteps(value.nextSteps);
+    && isNextSteps(value.nextSteps)
+    && isStory(value.story);
 }
 
 export function isPortfolioContent(value: unknown): value is PortfolioContent {

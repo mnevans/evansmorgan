@@ -1,8 +1,8 @@
 # evansmorgan.com
 
-Personal portfolio — Morgan Evans, Staff Experience Designer at Adobe.
+Personal portfolio — Morgan Evans, Staff Product Designer at Adobe.
 
-Built with [Astro](https://astro.build) + [Tailwind CSS 4](https://tailwindcss.com).
+Built with [Astro](https://astro.build) as a static site.
 
 ## Local development
 
@@ -12,39 +12,40 @@ npm run build     # production build → dist/
 npm run preview   # preview the production build locally
 ```
 
-## Portfolio prototype
+## Portfolio
 
-Visit `/explore` for the chosen Editorial + creative layout:
+The site uses an Editorial + creative layout:
 an approximately 70% editorial / 30% creative blend with editorial
 typography and spacing, alternating project compositions, and expressive accents.
 Each project in the blend is a self-contained rounded panel: sage (`#EAF0E9`),
 lavender (`#EEE7F5`), or blush (`#FAE8DF`). The background groups the illustration,
 title, summary, and case-study action; spacing separates projects without relying
 on thin dividers.
-Each project opens a research-based case-study draft, with project scope folded
+Each project opens a case study, with project scope folded
 into its contribution summary rather than repeated on the project card.
 The three stories cover Photoshop on the web, Quick skill guide, and Cross-app
 Home. Discover Mode leads the Photoshop story with its acquisition problem,
 licensed-sample learning experience, and reusable access model. The stories
 emphasize Morgan's lead-designer contributions and curated outcomes;
 the Home story includes AI prototyping and vibe coding for future vision states.
-Product illustrations remain placeholders, not actual project screens.
-This route is marked `noindex` and leaves the existing site
-and its maintenance screen unchanged.
+Project card artwork is stylized illustration; actual product screens live
+inside the encrypted case studies.
 
-The layout is fixed on both pages, with no comparison controls or layout notes.
-Legacy `direction` query parameters no longer change the design.
-
-The work page contains the hero and selected projects.
-`/explore/about` contains About Me and How I Think, How I Work, keeping the work
-page focused. Both routes share navigation and the chosen design. About Me includes a short
+The work page (`/`) contains the hero and selected projects.
+`/about` contains About Me and How I Think, How I Work, keeping the work
+page focused. Both routes share navigation and the design. About Me includes a short
 introductory bio, a responsive portrait using the supplied headshot, and a
-Beyond the Screen section based on provided personal notes. The existing
-`/about` page is unchanged.
-The mock About Me page links to the current résumé at
-`/MorganEvans_Resume.pdf`, replaced with the provided PDF attachment.
+Beyond the Screen section based on provided personal notes.
+About Me links to the current résumé at `/MorganEvans_Resume.pdf`
+(keep the filename when replacing it).
 
-Both mock pages use a compact global footer with the provided email, LinkedIn,
+Old URLs (`/explore`, `/explore/about`, `/manticore`, `/photoshop-desktop`,
+`/photoshop-phone`) redirect to the new pages via `redirects` in
+`astro.config.mjs`. `404.astro` renders a not-found page in the same design.
+Pages include a canonical URL, description, and Open Graph/Twitter tags; the
+share image is `public/og-image.png`, a 1200×630 capture of the hero.
+
+Both pages use a compact global footer with the provided email, LinkedIn,
 and Instagram links. The footer heading uses Futura PT; the main navigation
 contains only Selected Work and About Me, with no separate contact tab or panel.
 
@@ -54,15 +55,17 @@ decrypted in the visitor's browser after they enter the password, so the
 readable copy never ships in the repo or the built site.
 
 - Edit the plaintext in `src/data/portfolio-case-studies.json` (git-ignored, local only).
+  Source screenshots live in `src/data/case-media/` (also git-ignored).
 - Re-encrypt: `PORTFOLIO_PASSWORD='your-password' npm run encrypt:cases`
-- Commit only `src/data/portfolio-case-studies.enc.json`.
+- Commit only `src/data/portfolio-case-studies.enc.json` and `public/case-media/*.bin`.
 
 Changing the password means re-running the command with a new value. Wrong
 passwords show an inline error, and closing the dialog resets the flow.
-Neither mode provides security: the case-study data is in the public client bundle.
-Deploy only material cleared for public sharing, or implement real host/server
-access control for pages and related files first. Hosting and real authentication
-are not yet chosen.
+Passwords are case-insensitive and trimmed before key derivation.
+The ciphertext is public (in the repo and on the site), so the password is the
+only protection: use a long passphrase, never commit it, and share it only with
+people who should see the work. Old ciphertext stays in git history, so rotating
+the password protects only content encrypted after the change.
 
 Curated copy lives in `src/data/portfolio-case-studies.json`, with its shape
 validated by `src/lib/portfolio-content.ts`. Outcomes retain their study context:
@@ -112,44 +115,31 @@ work, rather than claiming a Principal title.
 ```
 src/
   components/
-    PortfolioExploration.astro # shared mock portfolio shell, content, and themes
-    MockProduct.astro       # fictional product illustrations for exploration
-    Nav.astro               # top nav
-    Footer.astro            # footer (dynamic copyright year)
-  layouts/
-    Layout.astro            # base shell (nav + footer)
-    ProjectLayout.astro     # case study template (back button, hero, lightbox)
+    PortfolioExploration.astro # site shell, pages, case-study renderer, styles
+    MockProduct.astro          # stylized project card illustrations
   pages/
-    explore.astro           # focused mock portfolio work page
-    explore/about.astro     # mock About Me + design approach page
-    index.astro             # home — project cards
-    about.astro             # about page
-    manticore.astro         # collaborative photography case study
-    photoshop-desktop.astro # photoshop desktop case study (password protected)
-    photoshop-phone.astro   # photoshop mobile case study (password protected)
-  styles/
-    global.css              # design tokens + base styles
+    index.astro                # selected work
+    about.astro                # About Me + design approach
+    404.astro                  # not-found page
+  data/
+    portfolio-case-studies.enc.json # encrypted case studies (committed)
+    portfolio-case-studies.json     # plaintext source (git-ignored)
+    case-media/                     # plaintext screenshots (git-ignored)
+  lib/
+    portfolio-content.ts       # case-study types and validation
+    decrypt-case-studies.ts    # in-browser decryption
+scripts/
+  encrypt-case-studies.mjs     # encrypts case studies and media
 
 public/
   MorganEvans_Resume.pdf    # current résumé (keep filename when replacing)
+  og-image.png              # social share image
+  case-media/               # encrypted case-study media (*.bin)
+  CNAME                     # custom domain (evansmorgan.com)
   favicon.ico / favicon.svg
-  img/
-    manticore/              # collaborative photography images
-    photoshop-desktop/      # ← add desktop project images here
-    photoshop-phone/        # ← add mobile project images here
 ```
-
-## Changing passwords
-
-Protected case study passwords are set at the top of `src/pages/index.astro`:
-
-```js
-const PS_DESKTOP_PASSWORD = 'your-password';
-const PS_PHONE_PASSWORD   = 'your-password';
-```
-
-Only the SHA-256 hash is embedded in the HTML — plaintext never appears in source.
 
 ## Deploying
 
-Connect this repo to [Vercel](https://vercel.com) or [Netlify](https://netlify.com) — both detect Astro automatically with no extra config needed.
+Pushing to `main` deploys to GitHub Pages at [evansmorgan.com](https://evansmorgan.com)
+through `.github/workflows/deploy.yml` (Node 22, `npm ci`, `npm run build`).

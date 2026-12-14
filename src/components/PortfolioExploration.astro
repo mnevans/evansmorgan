@@ -8,7 +8,7 @@ interface Props {
 }
 const { page = 'work' } = Astro.props;
 const year = new Date().getFullYear();
-const title = { work: 'Morgan Evans / Selected work', about: 'Morgan Evans / About me', 'not-found': 'Morgan Evans / Page not found' }[page];
+const title = { work: 'Morgan Evans Design', about: 'Morgan Evans Design / About me', 'not-found': 'Morgan Evans Design / Page not found' }[page];
 const description = 'Morgan Evans is a Staff Product Designer at Adobe, shaping the next generation of creative tools across desktop, web, and mobile.';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const shareImage = new URL('/og-image.png', Astro.site);

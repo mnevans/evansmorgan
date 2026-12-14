@@ -50,7 +50,8 @@ const projects = [
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Morgan Evans: Shaping the next generation of creative tools." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://use.typekit.net" />
     <link rel="stylesheet" href="https://use.typekit.net/ine4wsy.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -691,7 +692,8 @@ const projects = [
       }));
       let shapeMoved = false;
       const shapeHost = document.querySelector<HTMLElement>('.hero-petals');
-      const cycleShapes = ['petals', 'geometric', 'bauhaus', 'blobs'];
+      const cycleShapes = ['bauhaus', 'blobs', 'geometric', 'petals'];
+      // Alternates hard-edged and soft sets so each step reads as a clear change.
       // Starts on Bauhaus, which is also the static state for reduced motion.
       // WCAG 2.2.2: looping motion needs a pause control. Preference persists across visits.
       let motionPaused = false;
@@ -1204,14 +1206,14 @@ const projects = [
       .hero-petals[data-shape="bauhaus"] .petal-sage { top: 108px; left: 110px; width: 78px; height: 78px; border-radius: 50%; background: none; border: 14px solid var(--sage); box-sizing: border-box; rotate: 0deg; }
       .hero-petals[data-shape="blobs"] .petal { mix-blend-mode: multiply; animation: petal-float 7s ease-in-out infinite, blob-morph 9s ease-in-out infinite alternate; }
       .hero-petals[data-shape="blobs"] .petal-lilac { width: 112px; height: 104px; border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; }
-      .hero-petals[data-shape="blobs"] .petal-peach { top: 6px; left: 88px; width: 84px; height: 80px; animation-delay: -2.4s, -3s; }
-      .hero-petals[data-shape="blobs"] .petal-sage { top: 96px; left: 96px; width: 92px; height: 86px; animation-delay: -4.6s, -6s; }
+      .hero-petals[data-shape="blobs"] .petal-peach { top: -4px; left: 96px; width: 96px; height: 88px; border-radius: 61% 39% 47% 53% / 52% 63% 37% 48%; animation-delay: -2.4s, -3s; }
+      .hero-petals[data-shape="blobs"] .petal-sage { top: 104px; left: 98px; width: 104px; height: 96px; border-radius: 38% 62% 56% 44% / 61% 43% 57% 39%; animation-delay: -4.6s, -6s; }
       @keyframes blob-morph {
         0% { border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; }
         50% { border-radius: 63% 37% 41% 59% / 58% 62% 38% 42%; }
         100% { border-radius: 36% 64% 52% 48% / 38% 55% 45% 62%; }
       }
-      /* Morph: the whole set transitions together, petals → geometric → bauhaus → blobs. */
+      /* Morph: the whole set transitions together, bauhaus → blobs → geometric → petals. */
       .hero-petals[data-cycle] .petal { box-sizing: border-box; border: 0 solid var(--sage); mix-blend-mode: multiply; clip-path: polygon(50% -100%, 250% 150%, -150% 150%); animation-name: petal-float; transition: translate .6s cubic-bezier(.2,.8,.2,1), top 1.6s cubic-bezier(.65,0,.25,1), left 1.6s cubic-bezier(.65,0,.25,1), width 1.6s cubic-bezier(.65,0,.25,1), height 1.6s cubic-bezier(.65,0,.25,1), rotate 1.6s cubic-bezier(.65,0,.25,1), border-radius 1.6s cubic-bezier(.65,0,.25,1), border-width 1.6s cubic-bezier(.65,0,.25,1), background-color 1.6s ease, clip-path 1.6s cubic-bezier(.65,0,.25,1); }
       .hero-petals[data-cycle][data-shape="geometric"] .petal-peach { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
       .hero-petals[data-cycle][data-shape="bauhaus"] .petal-sage { border-width: 14px; }

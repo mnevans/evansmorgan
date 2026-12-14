@@ -326,8 +326,10 @@ const shareImage = new URL('/og-image.png', Astro.site);
             const ratios = figures.map(figure => figure.width && figure.height ? figure.width / figure.height : 1);
             const frames = [...grid.querySelectorAll<HTMLElement>('.case-figure-frame')];
             frames.forEach((frame, i) => { if (ratios[i] < 1) frame.parentElement?.classList.add('is-portrait'); });
-            // Landscape images sharing a row get the same height, cropped from the bottom.
-            if (figures.length > 1 && ratios.every(ratio => ratio >= 1)) frames.forEach(frame => { frame.style.aspectRatio = String(Math.max(...ratios)); });
+            // Landscape images sharing a row get the same height, cropped from the bottom. Wide figures take their own row.
+            const rowIndexes = figures.flatMap((figure, i) => (figure.size ?? 'wide') === 'wide' ? [] : [i]);
+            const rowRatios = rowIndexes.map(i => ratios[i]);
+            if (rowIndexes.length > 1 && rowRatios.every(ratio => ratio >= 1)) rowIndexes.forEach(i => { frames[i].style.aspectRatio = String(Math.max(...rowRatios)); });
             block.append(grid);
           }
           chapters.append(block);

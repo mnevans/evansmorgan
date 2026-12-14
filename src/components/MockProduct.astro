@@ -93,12 +93,12 @@ const { kind } = Astro.props;
 </div>
 
 <style>
-  .product-scene { position: relative; display: grid; place-items: center; min-height: 420px; padding: 48px 30px; overflow: hidden; isolation: isolate; }
+  .product-scene { position: relative; display: grid; place-items: center; min-height: 420px; padding: 48px 32px; overflow: hidden; isolation: isolate; }
   .scene-canvas { background: #d8e5de; }
   .scene-guide { background: #dedbf0; }
   .scene-home { background: #e9cdbb; }
   .scene-orbit { position: absolute; width: 370px; height: 370px; border: 1px solid #ffffff80; border-radius: 50%; z-index: -1; }
-  .scene-orbit::after { content: ''; position: absolute; inset: -35px; border: 1px solid #ffffff50; border-radius: 50%; }
+  .scene-orbit::after { content: ''; position: absolute; inset: -36px; border: 1px solid #ffffff50; border-radius: 50%; }
   .product-window { width: 100%; max-width: 590px; background: #f9faf8; border: 1px solid #ffffff90; border-radius: 9px; overflow: hidden; box-shadow: 0 22px 45px #202b3426; color: #29362e; font-family: Arial, sans-serif; transform: rotate(-3deg); transition: transform .4s ease; }
   .scene-guide .product-window { transform: rotate(3deg); }
   .scene-home .product-window { transform: rotate(-2deg); }
@@ -309,6 +309,6 @@ const { kind } = Astro.props;
     .hm-thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
     .hm-thumbs i:nth-child(n + 5) { display: none; }
   }
-  @media (max-width: 600px) { .product-scene { min-height: 310px; padding: 35px 20px; } .discover-app { min-height: 215px; } .dm-sub { display: none; } .ws-app { min-height: 220px; } .hm-app { min-height: 220px; } }
+  @media (max-width: 600px) { .product-scene { min-height: 312px; padding: 36px 20px; } .discover-app { min-height: 215px; } .dm-sub { display: none; } .ws-app { min-height: 220px; } .hm-app { min-height: 220px; } }
   @media (prefers-reduced-motion: reduce) { .product-window, .dm-slider b, .dm-photo, .ws-photo, .ws-callout, .hm-block, .hm-grip, .hm-customize { transition: none; } }
 </style>

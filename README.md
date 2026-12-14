@@ -136,7 +136,7 @@ public/
   og-image.png              # social share image
   case-media/               # encrypted case-study media (*.bin)
   CNAME                     # custom domain (evansmorgan.com)
-  favicon.ico / favicon.svg
+  favicon.ico / apple-touch-icon.png
 ```
 
 ## Deploying

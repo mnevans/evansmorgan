@@ -11,7 +11,7 @@ export const projects = [
   },
   {
     id: 'home', slug: 'cross-app-home', category: 'ECOSYSTEM STRATEGY / CORE PRODUCT', name: 'Your creative\nlaunchpad',
-    product: 'Cross-app Home', description: 'Leading a shared Home approach across pro desktop apps, balancing business goals with what pros need to get to work.',
+    product: 'Cross-app home', description: 'Leading a shared home approach across pro desktop apps, balancing business goals with what pros need to get to work.',
     color: 'orange',
   },
 ] as const;

@@ -177,6 +177,7 @@ const shareImage = new URL('/og-image.png', Astro.site);
             </div>
             <nav class="footer-socials" aria-label="Social links">
               <a href="https://www.linkedin.com/in/evansmn/" target="_blank" rel="noopener noreferrer">LinkedIn <span>↗︎</span></a>
+              <a href="https://github.com/mnevans" target="_blank" rel="noopener noreferrer">GitHub <span>↗︎</span></a>
               <a href="https://www.instagram.com/morganevans_/" target="_blank" rel="noopener noreferrer">Instagram <span>↗︎</span></a>
             </nav>
           </div>
@@ -1240,6 +1241,7 @@ const shareImage = new URL('/og-image.png', Astro.site);
       }
       @media (prefers-reduced-motion: reduce) { .swash path { stroke-dashoffset: 0; } .js .reveal { opacity: 1; translate: none; } }
       @media (max-width: 1000px) {
+        .footer-main { flex-direction: column; align-items: start; gap: 1.5rem; }
         h1 { letter-spacing: -.15625rem; }
         .project-copy { padding-left: 2rem; }
         .project-bottom { flex-direction: column; align-items: start; gap: .75rem; }
